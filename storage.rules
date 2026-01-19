@@ -1,0 +1,71 @@
+// Firebase Storage Security Rules
+// Copy these rules to your Firebase Console under Storage > Rules
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return request.auth != null && 
+             firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['admin', 'super_admin'];
+    }
+    
+    // Validate file size (max 10MB for images, 50MB for videos)
+    function isValidSize(maxSize) {
+      return request.resource.size <= maxSize;
+    }
+    
+    // Validate file type
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+    
+    function isVideo() {
+      return request.resource.contentType.matches('video/.*');
+    }
+    
+    // Complaint media files
+    match /complaints/{complaintId}/{fileName} {
+      // Anyone authenticated can read
+      allow read: if isAuthenticated();
+      
+      // Users can upload images/videos for their own complaints
+      allow create: if isAuthenticated() &&
+                      ((isImage() && isValidSize(10 * 1024 * 1024)) ||
+                       (isVideo() && isValidSize(50 * 1024 * 1024)));
+      
+      // Only admins can delete
+      allow delete: if isAdmin();
+    }
+    
+    // Profile pictures
+    match /profiles/{userId}/{fileName} {
+      allow read: if isAuthenticated();
+      
+      // Users can upload their own profile picture
+      allow create, update: if isAuthenticated() &&
+                              request.auth.uid == userId &&
+                              isImage() &&
+                              isValidSize(5 * 1024 * 1024);
+      
+      allow delete: if isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // Admin response media
+    match /admin_responses/{complaintId}/{fileName} {
+      allow read: if isAuthenticated();
+      
+      // Only admins can upload
+      allow create: if isAdmin() &&
+                      ((isImage() && isValidSize(10 * 1024 * 1024)) ||
+                       (isVideo() && isValidSize(50 * 1024 * 1024)));
+      
+      allow delete: if isAdmin();
+    }
+  }
+}

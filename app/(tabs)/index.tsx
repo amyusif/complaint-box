@@ -1,98 +1,187 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+// Main Complaints Screen - Lodge New Complaints
+import { useRouter } from 'expo-router';
+import React from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppSelector } from '../store';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function ComplaintsScreen() {
+  const router = useRouter();
+  const { user } = useAppSelector((state) => state.auth);
+  const firstName = user?.displayName?.split(' ')[0] || 'Student';
 
-export default function HomeScreen() {
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+      {/* Welcome Message */}
+      <View style={styles.welcomeSection}>
+        <Text style={styles.greeting}>
+          Welcome back, {firstName}! 👋
+        </Text>
+        <Text style={styles.subtitle}>
+          Have something to report? We're here to help.
+        </Text>
+      </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      {/* Add Complaint Card */}
+      <TouchableOpacity
+        style={styles.addComplaintCard}
+        onPress={() => router.push('/create-complaint')}
+        activeOpacity={0.7}
+      >
+        <View style={styles.dashedBorder}>
+          <View style={styles.plusIconContainer}>
+            <Text style={styles.plusIcon}>+</Text>
+          </View>
+          <Text style={styles.addTitle}>
+            Lodge a Complaint
+          </Text>
+          <Text style={styles.addSubtitle}>
+            Tap here to submit a new complaint
+          </Text>
+        </View>
+      </TouchableOpacity>
+
+      {/* Info Cards */}
+      <View style={styles.infoSection}>
+        <Text style={styles.sectionTitle}>
+          How it works
+        </Text>
+        
+        <View style={styles.infoCard}>
+          <Text style={styles.infoEmoji}>📝</Text>
+          <View style={styles.infoContent}>
+            <Text style={styles.infoTitle}>
+              Submit Your Complaint
+            </Text>
+            <Text style={styles.infoText}>
+              Describe your issue and attach photos if needed
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.infoCard}>
+          <Text style={styles.infoEmoji}>👀</Text>
+          <View style={styles.infoContent}>
+            <Text style={styles.infoTitle}>
+              Admin Reviews
+            </Text>
+            <Text style={styles.infoText}>
+              Your complaint will be reviewed by the administration
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.infoCard}>
+          <Text style={styles.infoEmoji}>✅</Text>
+          <View style={styles.infoContent}>
+            <Text style={styles.infoTitle}>
+              Get Resolution
+            </Text>
+            <Text style={styles.infoText}>
+              Track progress and receive updates on your complaint
+            </Text>
+          </View>
+        </View>
+      </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: { flex: 1, backgroundColor: '#000000' },
+  scrollView: { flex: 1, backgroundColor: '#000000' },
+  content: { padding: 20 },
+  welcomeSection: { marginBottom: 32, paddingTop: 25 },
+  greeting: { fontSize: 28, fontWeight: 'bold', marginBottom: 8, color: '#FFFFFF' },
+  subtitle: { fontSize: 16, lineHeight: 22, color: '#8E8E93' },
+  addComplaintCard: {
+    backgroundColor: '#1C1C1E',
+    borderColor: '#38383A',
+    borderRadius: 16,
+    padding: 8,
+    marginBottom: 32,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  dashedBorder: {
+    borderWidth: 2,
+    borderColor: '#007AFF',
+    borderStyle: 'dashed',
+    borderRadius: 12,
+    paddingVertical: 48,
+    paddingHorizontal: 24,
+    alignItems: 'center',
+  },
+  plusIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#2C2C2E',
+    marginBottom: 16,
+  },
+  plusIcon: {
+    color: '#007AFF',
+    fontSize: 48,
+    fontWeight: '300',
+  },
+  addTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    marginBottom: 8,
+    color: '#FFFFFF',
+  },
+  addSubtitle: {
+    fontSize: 14,
+    textAlign: 'center',
+    color: '#8E8E93',
+  },
+  infoSection: { marginTop: 8 },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 16,
+    color: '#FFFFFF',
+  },
+  infoCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    backgroundColor: '#1C1C1E',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  infoEmoji: {
+    fontSize: 32,
+    marginRight: 16,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  infoContent: {
+    flex: 1,
+  },
+  infoTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 4,
+    color: '#FFFFFF',
+  },
+  infoText: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: '#8E8E93',
   },
 });
